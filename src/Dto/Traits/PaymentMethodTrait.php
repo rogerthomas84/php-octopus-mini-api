@@ -11,7 +11,7 @@ trait PaymentMethodTrait
     /**
      * @var string|null
      */
-    protected ?string $paymentMethod;
+    protected ?string $paymentMethod = null;
 
     /**
      * @return string|null

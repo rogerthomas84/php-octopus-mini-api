@@ -2,9 +2,10 @@
 
 namespace Rt\OctopusAPI\Dto;
 
-use DateTime;
 use Exception;
+use InvalidArgumentException;
 use Rt\OctopusAPI\Dto\Traits\ValidDatesTrait;
+use Rt\OctopusAPI\Util\TariffCode;
 
 /**
  * Class AgreementDto
@@ -26,11 +27,11 @@ class AgreementDto implements InflatableDtoInterface
      */
     public static function inflate(array $data): AgreementDto
     {
-        $meter = new self();
-        $meter->tariffCode = $data['tariff_code'];
-        $meter->populateValidFromValidTo($data);
+        $agreement = new self();
+        $agreement->tariffCode = $data['tariff_code'];
+        $agreement->populateValidFromValidTo($data);
 
-        return $meter;
+        return $agreement;
     }
 
     /**
@@ -42,12 +43,33 @@ class AgreementDto implements InflatableDtoInterface
     }
 
     /**
-     * @return string
+     * @return TariffCode
+     * @throws InvalidArgumentException if the tariff code isn't in the expected format
+     */
+    public function getParsedTariffCode(): TariffCode
+    {
+        return TariffCode::parse($this->getTariffCode());
+    }
+
+    /**
+     * @return string|null the product code, e.g. "VAR-22-11-01" for "E-1R-VAR-22-11-01-K"
+     */
+    public function getProductCode(): ?string
+    {
+        try {
+            return $this->getParsedTariffCode()->getProductCode();
+        } catch (InvalidArgumentException) {
+            return null;
+        }
+    }
+
+    /**
+     * @return string the region (GSP group) letter, e.g. "K" for "E-1R-VAR-22-11-01-K"
      */
     public function getRegionCode(): string
     {
         $tariffCode = $this->getTariffCode();
-        return trim(substr($tariffCode, 0, 2), '-');
+        return substr($tariffCode, -1);
     }
 
     /**
@@ -56,7 +78,7 @@ class AgreementDto implements InflatableDtoInterface
     public function isSingleRegister(): bool
     {
         $tariffCode = $this->getTariffCode();
-        return str_starts_with($tariffCode, 'E-1R-');
+        return str_starts_with($tariffCode, 'E-1R-') || str_starts_with($tariffCode, 'G-1R-');
     }
 
     /**

@@ -57,15 +57,15 @@ class PropertyDto implements InflatableDtoInterface
     protected string $postcode;
 
     /**
-     * @var array
+     * @var ElectricityMeterPointDto[]
      */
-    protected array $electricityMeterPoints;
+    protected array $electricityMeterPoints = [];
 
     /**
      * @todo this hasn't been implemented, because I don't use gas.
      * @var array
      */
-    protected array $gasMeterPoints;
+    protected array $gasMeterPoints = [];
 
     /**
      * @param array $data
@@ -76,26 +76,20 @@ class PropertyDto implements InflatableDtoInterface
     {
         $property = new self();
         $property->id = $data['id'];
-        if ($data['moved_in_at'] !== null) {
-            $data['moved_in_at'] = new DateTime($data['moved_in_at']);
-        }
-        $property->movedInAt = $data['moved_in_at'];
-        if ($data['moved_out_at'] !== null) {
-            $data['moved_out_at'] = new DateTime($data['moved_out_at']);
-        }
-        $property->movedOutAt = $data['moved_out_at'];
-        $property->addressLine1 = $data['address_line_1'];
-        $property->addressLine2 = $data['address_line_2'];
-        $property->addressLine3 = $data['address_line_3'];
-        $property->town = $data['town'];
-        $property->county = $data['county'];
-        $property->postcode = $data['postcode'];
+        $property->movedInAt = empty($data['moved_in_at']) ? null : new DateTime($data['moved_in_at']);
+        $property->movedOutAt = empty($data['moved_out_at']) ? null : new DateTime($data['moved_out_at']);
+        $property->addressLine1 = (string)($data['address_line_1'] ?? '');
+        $property->addressLine2 = (string)($data['address_line_2'] ?? '');
+        $property->addressLine3 = (string)($data['address_line_3'] ?? '');
+        $property->town = (string)($data['town'] ?? '');
+        $property->county = (string)($data['county'] ?? '');
+        $property->postcode = (string)($data['postcode'] ?? '');
 
-        foreach ($data['electricity_meter_points'] as $electricityMeterPoint) {
+        foreach ($data['electricity_meter_points'] ?? [] as $electricityMeterPoint) {
             $property->electricityMeterPoints[] = ElectricityMeterPointDto::inflate($electricityMeterPoint);
         }
 
-        $property->gasMeterPoints = $data['gas_meter_points'];
+        $property->gasMeterPoints = $data['gas_meter_points'] ?? [];
 
         return $property;
     }

@@ -1,5 +1,9 @@
 name: CI
-on: [push]
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
 
 jobs:
   unit-test:
@@ -7,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     concurrency:
-      group: tests-group
+      group: tests-group-${{ github.ref }}
       cancel-in-progress: true
 
     steps:
@@ -17,10 +21,11 @@ jobs:
       - name: Install composer dependencies
         uses: php-actions/composer@v6
         with:
-          php_version: 8.3
+          php_version: 8.4
           php_extensions: "xdebug calendar sockets"
 
-      - name: Run unit tests
+      # Integration tests are skipped automatically when the secrets aren't available (e.g. on forks).
+      - name: Run tests
         uses: php-actions/phpunit@v3
         env:
           XDEBUG_MODE: coverage
@@ -32,9 +37,8 @@ jobs:
           OCTOPUS_SERIAL_NUMBER: '${{ secrets.OCTOPUS_SERIAL_NUMBER }}'
         with:
           version: 9.6
-          php_version: 8.3
+          php_version: 8.4
           php_extensions: "xdebug calendar sockets"
           args: "-d date.timezone=UTC"
           configuration: phpunit.xml
-          testsuite: TestSuite
           bootstrap: tests/bootstrap.php

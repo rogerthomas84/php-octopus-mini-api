@@ -18,7 +18,7 @@ class AccountDto implements InflatableDtoInterface
     /**
      * @var PropertyDto[]
      */
-    protected array $properties;
+    protected array $properties = [];
 
     /**
      * @param array $data
@@ -29,7 +29,7 @@ class AccountDto implements InflatableDtoInterface
     {
         $account = new self();
         $account->number = $data['number'];
-        foreach ($data['properties'] as $property) {
+        foreach ($data['properties'] ?? [] as $property) {
             $account->properties[] = PropertyDto::inflate($property);
         }
 

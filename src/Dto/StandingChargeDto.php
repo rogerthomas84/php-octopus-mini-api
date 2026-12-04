@@ -25,9 +25,9 @@ class StandingChargeDto implements InflatableDtoInterface
     public static function inflate(array $data): StandingChargeDto
     {
         $charge = new self();
-        $charge->valueExcVat = $data['value_exc_vat'];
-        $charge->valueIncVat = $data['value_inc_vat'];
-        $charge->paymentMethod = $data['payment_method'];
+        $charge->valueExcVat = (float)$data['value_exc_vat'];
+        $charge->valueIncVat = (float)$data['value_inc_vat'];
+        $charge->paymentMethod = $data['payment_method'] ?? null;
         $charge->populateValidFromValidTo($data);
 
         return $charge;

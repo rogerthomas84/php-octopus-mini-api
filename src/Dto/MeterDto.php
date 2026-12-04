@@ -16,7 +16,7 @@ class MeterDto implements InflatableDtoInterface
     /**
      * @var MeterRegisterDto[]
      */
-    protected array $registers;
+    protected array $registers = [];
 
     /**
      * @param array $data
@@ -26,7 +26,7 @@ class MeterDto implements InflatableDtoInterface
     {
         $meter = new self();
         $meter->serialNumber = $data['serial_number'];
-        foreach ($data['registers'] as $register) {
+        foreach ($data['registers'] ?? [] as $register) {
             $meter->registers[] = MeterRegisterDto::inflate($register);
         }
 

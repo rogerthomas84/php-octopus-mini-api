@@ -3,7 +3,7 @@
   "description": "A working example of getting live consumption data from the Octopus API using PHP",
   "keywords": ["library", "php", "octopusapi"],
   "homepage": "https://github.com/rogerthomas84/php-octopus-mini-api",
-  "license": "mit",
+  "license": "MIT",
   "authors": [
     {
       "name": "Roger Thomas",
@@ -11,17 +11,23 @@
     }
   ],
   "require": {
-    "php": ">=8.3",
-    "guzzlehttp/guzzle": "^7.0",
-    "district5/date": "*"
+    "php": ">=8.4",
+    "ext-json": "*",
+    "guzzlehttp/guzzle": "^7.0"
   },
   "autoload": {
     "psr-4": { "Rt\\OctopusAPI\\": "src/" }
   },
   "require-dev": {
-    "phpunit/phpunit": "^9"
+    "phpunit/phpunit": "^9.6",
+    "district5/date": "*"
   },
   "autoload-dev": {
     "psr-4": { "RtTests\\OctopusAPITests\\": "tests/" }
+  },
+  "scripts": {
+    "test": "phpunit",
+    "test:unit": "phpunit --testsuite Unit",
+    "test:integration": "phpunit --testsuite Integration"
   }
 }

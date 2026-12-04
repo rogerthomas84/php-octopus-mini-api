@@ -2,6 +2,8 @@
 
 namespace Rt\OctopusAPI\Dto;
 
+use DateTimeImmutable;
+use DateTimeInterface;
 use Exception;
 
 /**
@@ -16,24 +18,24 @@ class ElectricityMeterPointDto implements InflatableDtoInterface
     protected string $mpan;
 
     /**
-     * @var int
+     * @var int|null
      */
-    protected int $profileClass;
+    protected int|null $profileClass = null;
 
     /**
-     * @var int
+     * @var int|null
      */
-    protected int $consumptionStandard;
+    protected int|null $consumptionStandard = null;
 
     /**
      * @var MeterDto[]
      */
-    protected array $meters;
+    protected array $meters = [];
 
     /**
      * @var AgreementDto[]
      */
-    protected array $agreements;
+    protected array $agreements = [];
 
     /**
      * @var bool
@@ -49,13 +51,13 @@ class ElectricityMeterPointDto implements InflatableDtoInterface
     {
         $electricityMeterPoint = new self();
         $electricityMeterPoint->mpan = $data['mpan'];
-        $electricityMeterPoint->profileClass = $data['profile_class'];
-        $electricityMeterPoint->consumptionStandard = $data['consumption_standard'];
-        $electricityMeterPoint->isExport = $data['is_export'];
-        foreach ($data['meters'] as $meter) {
+        $electricityMeterPoint->profileClass = isset($data['profile_class']) ? (int)$data['profile_class'] : null;
+        $electricityMeterPoint->consumptionStandard = isset($data['consumption_standard']) ? (int)$data['consumption_standard'] : null;
+        $electricityMeterPoint->isExport = (bool)($data['is_export'] ?? false);
+        foreach ($data['meters'] ?? [] as $meter) {
             $electricityMeterPoint->meters[] = MeterDto::inflate($meter);
         }
-        foreach ($data['agreements'] as $agreement) {
+        foreach ($data['agreements'] ?? [] as $agreement) {
             $electricityMeterPoint->agreements[] = AgreementDto::inflate($agreement);
         }
 
@@ -71,17 +73,17 @@ class ElectricityMeterPointDto implements InflatableDtoInterface
     }
 
     /**
-     * @return int
+     * @return int|null
      */
-    public function getProfileClass(): int
+    public function getProfileClass(): ?int
     {
         return $this->profileClass;
     }
 
     /**
-     * @return int
+     * @return int|null
      */
-    public function getConsumptionStandard(): int
+    public function getConsumptionStandard(): ?int
     {
         return $this->consumptionStandard;
     }
@@ -100,6 +102,24 @@ class ElectricityMeterPointDto implements InflatableDtoInterface
     public function getAgreements(): array
     {
         return $this->agreements;
+    }
+
+    /**
+     * Get the agreement (tariff) in force at the given time, or now if no time is given.
+     *
+     * @param DateTimeInterface|null $at
+     * @return AgreementDto|null null if no agreement covers that time (e.g. after a move out)
+     */
+    public function getCurrentAgreement(DateTimeInterface|null $at = null): ?AgreementDto
+    {
+        $at = $at ?? new DateTimeImmutable();
+        foreach ($this->getAgreements() as $agreement) {
+            if ($agreement->isValidForDateTime($at)) {
+                return $agreement;
+            }
+        }
+
+        return null;
     }
 
     /**

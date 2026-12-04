@@ -31,8 +31,8 @@ class MeterRegisterDto implements InflatableDtoInterface
     {
         $meterRegister = new self();
         $meterRegister->identifier = $data['identifier'];
-        $meterRegister->rate = $data['rate'];
-        $meterRegister->isSettlementRegister = $data['is_settlement_register'];
+        $meterRegister->rate = (string)($data['rate'] ?? '');
+        $meterRegister->isSettlementRegister = (bool)($data['is_settlement_register'] ?? false);
 
         return $meterRegister;
     }
